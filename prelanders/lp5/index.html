@@ -482,6 +482,18 @@
 
     var ALL_GIRLS = [];
 
+    // Visit/click counter for tagged links (utm_source=…), read by the app's
+    // /admin/placements. Text/plain beacon: no CORS preflight, survives the redirect.
+    function trackPlacement(stage) {
+      var p = new URLSearchParams(window.location.search);
+      if (!p.get('utm_source') || !navigator.sendBeacon) return;
+      navigator.sendBeacon('https://mydreamgirlfriend.ai/api/track/lp-visit', JSON.stringify({
+        stage: stage, lp: 'lp5',
+        utm_source: p.get('utm_source'), utm_campaign: p.get('utm_campaign'), utm_content: p.get('utm_content'),
+      }));
+    }
+    trackPlacement('view');
+
     function getUrlParams() {
       var params = {};
       var searchParams = new URLSearchParams(window.location.search);
@@ -575,6 +587,7 @@
     }
 
     function goToGirl(slug, name) {
+      trackPlacement('click');
       document.getElementById('loadingOverlay').classList.add('active');
 
       var eventID = 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
